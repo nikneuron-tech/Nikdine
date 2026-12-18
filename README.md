@@ -1,36 +1,18 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nikdine — AI Restaurant OS
+
+Full-stack Next.js (TypeScript) + Tailwind CSS + Prisma (SQLite) platform implementing the Nikdine Product Roadmap across Phases 1–4:
+
+- **Phase 1–2 (Core, QR Menu & Ordering)**: Live floor & table status, per-table QR code generator, dietary-filtered digital menu, dine-in QR & takeaway cart with payment links, and simulated Menu Scan OCR import.
+- **Phase 3 (WhatsApp Chatbot & AI Receptionist)**: Official WhatsApp Business Cloud API webhook (`/api/whatsapp/webhook`), interactive WhatsApp & Web Widget simulators, deterministic live tool-calling (`check_availability`, `create_booking`, `get_menu`, `get_hours`, `escalate_to_human`), returning-guest memory, guardrails, conversation review, and FAQ editor.
+- **Phase 4 (Loyalty, Marketing, Analytics & Integrations)**: Loyalty points/stamps/referrals, live WhatsApp waitlist, 30-day win-back & festival campaign builder, private party/event bookings with deposits, post-visit feedback routing (Google Review vs. Private Feedback) with recurring complaint alerts, dish & QR scan analytics, POS/aggregator integrations, webhooks, and Public REST API (`/api/public/v1/restaurant`).
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+cp .env.example .env
+npm install
+npx prisma db push
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open [http://localhost:3000](http://localhost:3000) — the SQLite database auto-seeds on first load.

@@ -18,7 +18,8 @@ export default function QrMenuSection({
   onOrderCreated,
   onMenuUpdated,
 }: Props) {
-  const [selectedTable, setSelectedTable] = useState<TableItem | null>(tables[0] ?? null);
+  const [selectedTableId, setSelectedTableId] = useState<string>(tables[0]?.id ?? "");
+  const selectedTable = tables.find((t) => t.id === selectedTableId) ?? tables[0] ?? null;
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [dietFilter, setDietFilter] = useState<string>("ALL");
@@ -27,10 +28,6 @@ export default function QrMenuSection({
   const [submitting, setSubmitting] = useState(false);
   const [lastOrderMsg, setLastOrderMsg] = useState<string | null>(null);
   const [scanResult, setScanResult] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!selectedTable && tables[0]) setSelectedTable(tables[0]);
-  }, [tables, selectedTable]);
 
   useEffect(() => {
     if (!selectedTable) return;
@@ -257,7 +254,7 @@ export default function QrMenuSection({
           </div>
           <select
             value={selectedTable?.id ?? ""}
-            onChange={(e) => setSelectedTable(tables.find((t) => t.id === e.target.value) ?? null)}
+            onChange={(e) => setSelectedTableId(e.target.value)}
             className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm mb-4 bg-white"
           >
             {tables.map((t) => (
