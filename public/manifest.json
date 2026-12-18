@@ -1,0 +1,17 @@
+{
+  "name": "Nikdine Bistro & Kitchen",
+  "short_name": "Nikdine",
+  "description": "AI Restaurant OS — QR Ordering, Table Booking, Live Queue & WhatsApp Concierge",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090807",
+  "theme_color": "#e4b566",
+  "icons": [
+    {
+      "src": "/images/hero-bistro.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
+

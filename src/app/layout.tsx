@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Nikdine Bistro & Kitchen — AI Restaurant OS",
   description:
     "A perfect blend of taste, ambiance, and technology. QR ordering, AI receptionist, WhatsApp Cloud chatbot, loyalty, and analytics.",
+  manifest: "/manifest.json",
 };
 
 export default function RootLayout({

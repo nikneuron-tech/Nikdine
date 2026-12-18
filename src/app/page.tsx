@@ -31,6 +31,7 @@ import type { OverviewData } from "@/types/nikdine";
 import QrMenuSection from "@/components/QrMenuModal";
 import AiReceptionistPanel from "@/components/AiReceptionistPanel";
 import GrowthAnalyticsPanel from "@/components/GrowthAnalyticsPanel";
+import SiteManagerAndPricing from "@/components/SiteManagerAndPricing";
 
 type TabId =
   | "HOME"
@@ -38,11 +39,13 @@ type TabId =
   | "BOOKINGS"
   | "AI_RECEPTIONIST"
   | "GROWTH"
-  | "INTEGRATIONS";
+  | "INTEGRATIONS"
+  | "SITE_PLANS";
 
 export default function HomePage() {
   const [data, setData] = useState<OverviewData | null>(null);
   const [tab, setTab] = useState<TabId>("HOME");
+  const [lang, setLang] = useState<"EN" | "HI">("EN");
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [miniQr, setMiniQr] = useState("");
@@ -90,7 +93,7 @@ export default function HomePage() {
       color: { dark: "#16110a", light: "#fff8eb" },
     })
       .then(setMiniQr)
-      .catch(() => {});
+      .catch(() => { });
   }, [data]);
 
   async function createBooking(e: React.FormEvent) {
@@ -183,18 +186,19 @@ export default function HomePage() {
   const escalatedCount = data.conversations.filter((c) => c.status === "ESCALATED_HUMAN").length;
   const searchMatches = searchQuery.trim()
     ? data.menuItems.filter((m) =>
-        m.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        m.dietaryTags.toLowerCase().includes(searchQuery.toLowerCase())
-      )
+      m.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      m.dietaryTags.toLowerCase().includes(searchQuery.toLowerCase())
+    )
     : [];
 
   const navItems: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
-    { id: "HOME", label: "Home", icon: <Home className="w-4 h-4" /> },
-    { id: "QR_MENU", label: "Menu & QR Order", icon: <Utensils className="w-4 h-4" /> },
-    { id: "BOOKINGS", label: "Queue & Booking", icon: <CalendarClock className="w-4 h-4" /> },
-    { id: "AI_RECEPTIONIST", label: "AI & WhatsApp", icon: <Bot className="w-4 h-4" /> },
-    { id: "GROWTH", label: "Loyalty & Growth", icon: <TrendingUp className="w-4 h-4" /> },
-    { id: "INTEGRATIONS", label: "Integrations & API", icon: <Plug className="w-4 h-4" /> },
+    { id: "HOME", label: lang === "HI" ? "होम" : "Home", icon: <Home className="w-4 h-4" /> },
+    { id: "QR_MENU", label: lang === "HI" ? "मेनू और QR" : "Menu & QR Order", icon: <Utensils className="w-4 h-4" /> },
+    { id: "BOOKINGS", label: lang === "HI" ? "कतार और बुकिंग" : "Queue & Booking", icon: <CalendarClock className="w-4 h-4" /> },
+    { id: "AI_RECEPTIONIST", label: lang === "HI" ? "AI और व्हाट्सएप" : "AI & WhatsApp", icon: <Bot className="w-4 h-4" /> },
+    { id: "GROWTH", label: lang === "HI" ? "लॉयल्टी और ग्रोथ" : "Loyalty & Growth", icon: <TrendingUp className="w-4 h-4" /> },
+    { id: "SITE_PLANS", label: lang === "HI" ? "साइट और प्लान" : "Site, Map & Plans", icon: <Crown className="w-4 h-4" /> },
+    { id: "INTEGRATIONS", label: lang === "HI" ? "इंटीग्रेशन" : "Integrations & API", icon: <Plug className="w-4 h-4" /> },
   ];
 
   const categoriesPreview = [
@@ -226,11 +230,10 @@ export default function HomePage() {
               <button
                 key={n.id}
                 onClick={() => setTab(n.id)}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer ${
-                  tab === n.id
+                className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer ${tab === n.id
                     ? "gold-btn"
                     : "text-[#bfb3a2] hover:bg-[#1a1510] hover:text-[#f5efe6]"
-                }`}
+                  }`}
               >
                 {n.icon}
                 {n.label}
@@ -300,6 +303,13 @@ export default function HomePage() {
             {/* Right Controls */}
             <div className="flex items-center gap-3">
               <button
+                onClick={() => setLang(lang === "EN" ? "HI" : "EN")}
+                className="px-3 py-1.5 rounded-full bg-[#15120e] border border-[#e4b566]/25 text-xs font-semibold text-[#f3cd82] hover:border-[#e4b566]/55 cursor-pointer"
+                title="Switch English / Hindi"
+              >
+                {lang === "EN" ? "EN / हिंदी" : "हिंदी / EN"}
+              </button>
+              <button
                 onClick={() => setTab("AI_RECEPTIONIST")}
                 className="relative p-2 rounded-full bg-[#15120e] border border-[#e4b566]/20 text-[#f3cd82] hover:border-[#e4b566]/50 cursor-pointer"
                 title="AI & Escalation Alerts"
@@ -326,9 +336,8 @@ export default function HomePage() {
               <button
                 key={n.id}
                 onClick={() => setTab(n.id)}
-                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer ${
-                  tab === n.id ? "gold-btn" : "bg-[#15120e] text-[#bfb3a2]"
-                }`}
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer ${tab === n.id ? "gold-btn" : "bg-[#15120e] text-[#bfb3a2]"
+                  }`}
               >
                 {n.icon}
                 {n.label}
@@ -351,12 +360,16 @@ export default function HomePage() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-r from-[#090807]/95 via-[#090807]/80 to-[#090807]/45" />
                   <div className="relative z-10 max-w-xl">
-                    <div className="text-[#f3cd82] italic font-serif text-lg">Welcome to</div>
+                    <div className="text-[#f3cd82] italic font-serif text-lg">
+                      {lang === "HI" ? "स्वागत है" : "Welcome to"}
+                    </div>
                     <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#f5efe6] mt-1 tracking-tight">
                       {data.restaurant.name}
                     </h1>
                     <p className="text-sm text-[#cfc4b4] mt-2">
-                      A perfect blend of taste, ambiance, and technology
+                      {lang === "HI"
+                        ? "स्वाद, माहौल और तकनीक का बेहतरीन संगम"
+                        : data.restaurant.tagline}
                     </p>
 
                     <div className="flex flex-wrap items-center gap-5 mt-5 text-xs text-[#e5dac9]">
@@ -560,13 +573,12 @@ export default function HomePage() {
                     {data.tables.map((t) => (
                       <div
                         key={t.id}
-                        className={`p-2.5 rounded-xl border text-center ${
-                          t.status === "OCCUPIED"
+                        className={`p-2.5 rounded-xl border text-center ${t.status === "OCCUPIED"
                             ? "bg-[#e4b566]/15 border-[#e4b566]/40 text-[#f3cd82]"
                             : t.status === "RESERVED"
                               ? "bg-indigo-500/15 border-indigo-400/30 text-indigo-300"
                               : "bg-emerald-500/10 border-emerald-500/25 text-emerald-300"
-                        }`}
+                          }`}
                       >
                         <div className="text-xs font-bold">T{t.number}</div>
                         <div className="text-[10px] opacity-80">{t.capacity}p</div>
@@ -605,11 +617,10 @@ export default function HomePage() {
                           </div>
                           <div className="flex items-center gap-1.5 shrink-0">
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                                o.status === "READY" || o.status === "SERVED"
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${o.status === "READY" || o.status === "SERVED"
                                   ? "bg-emerald-500/20 text-emerald-300"
                                   : "bg-[#e4b566]/20 text-[#f3cd82]"
-                              }`}
+                                }`}
                             >
                               {o.status}
                             </span>
@@ -716,13 +727,12 @@ export default function HomePage() {
                       </div>
                       <div className="flex items-center gap-2">
                         <span
-                          className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
-                            b.status === "CONFIRMED"
+                          className={`px-2.5 py-1 rounded-full text-xs font-semibold ${b.status === "CONFIRMED"
                               ? "bg-emerald-500/20 text-emerald-300"
                               : b.status === "NO_SHOW"
                                 ? "bg-rose-500/20 text-rose-300"
                                 : "bg-[#1e1913] text-[#bfb3a2]"
-                          }`}
+                            }`}
                         >
                           {b.status}
                         </span>
@@ -827,6 +837,10 @@ export default function HomePage() {
             <GrowthAnalyticsPanel data={data} onRefresh={fetchOverview} mode="GROWTH" />
           )}
 
+          {tab === "SITE_PLANS" && (
+            <SiteManagerAndPricing restaurant={data.restaurant} onUpdated={fetchOverview} />
+          )}
+
           {tab === "INTEGRATIONS" && (
             <GrowthAnalyticsPanel data={data} onRefresh={fetchOverview} mode="INTEGRATIONS" />
           )}
@@ -873,11 +887,10 @@ export default function HomePage() {
               {widgetMsgs.map((m, idx) => (
                 <div
                   key={idx}
-                  className={`max-w-[85%] rounded-2xl px-3 py-2 text-xs whitespace-pre-line ${
-                    m.role === "user"
+                  className={`max-w-[85%] rounded-2xl px-3 py-2 text-xs whitespace-pre-line ${m.role === "user"
                       ? "ml-auto gold-btn"
                       : "bg-[#17130f] border border-[#e4b566]/20 text-[#f5efe6]"
-                  }`}
+                    }`}
                 >
                   {m.text}
                 </div>

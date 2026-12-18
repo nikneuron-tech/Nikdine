@@ -28,6 +28,9 @@ export default function QrMenuSection({
   const [submitting, setSubmitting] = useState(false);
   const [lastOrderMsg, setLastOrderMsg] = useState<string | null>(null);
   const [scanResult, setScanResult] = useState<string | null>(null);
+  const [waiterAlert, setWaiterAlert] = useState<string | null>(null);
+  const [splitWays, setSplitWays] = useState<number>(1);
+  const [budgetMax, setBudgetMax] = useState<number>(2000);
 
   useEffect(() => {
     if (!activeTable) return;
@@ -38,11 +41,19 @@ export default function QrMenuSection({
       color: { dark: "#16110a", light: "#fff8eb" },
     })
       .then(setQrDataUrl)
-      .catch(() => {});
+      .catch(() => { });
   }, [activeTable]);
 
   const filteredMenu = menuItems.filter((item) => {
+    const withinBudget = item.priceCents / 100 <= budgetMax;
+    if (!withinBudget) return false;
     if (dietFilter === "ALL") return true;
+    if (dietFilter === "jain") {
+      return (
+        item.dietaryTags.toLowerCase().includes("vegan") ||
+        item.dietaryTags.toLowerCase().includes("vegetarian")
+      );
+    }
     return item.dietaryTags.toLowerCase().includes(dietFilter.toLowerCase());
   });
 
@@ -158,38 +169,58 @@ export default function QrMenuSection({
             </div>
           )}
 
-          <div className="flex flex-wrap gap-2 mb-5">
-            {["ALL", "vegan", "vegetarian", "gluten-free", "spicy", "chef-special"].map((tag) => (
+          <div className="flex flex-wrap items-center gap-2 mb-5">
+            {["ALL", "vegan", "vegetarian", "jain", "gluten-free", "spicy", "chef-special"].map((tag) => (
               <button
                 key={tag}
                 onClick={() => setDietFilter(tag)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium capitalize transition cursor-pointer ${
-                  dietFilter === tag
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium capitalize transition cursor-pointer ${dietFilter === tag
                     ? "gold-btn"
                     : "bg-[#1d1813] text-[#bfb3a2] border border-[#e4b566]/15 hover:border-[#e4b566]/40"
-                }`}
+                  }`}
               >
                 {tag === "ALL" ? "All Dishes" : tag}
               </button>
             ))}
+            <button
+              onClick={() => setBudgetMax(budgetMax === 500 ? 2000 : 500)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+                budgetMax === 500
+                  ? "gold-btn"
+                  : "bg-[#1d1813] text-[#bfb3a2] border border-[#e4b566]/15 hover:border-[#e4b566]/40"
+              }`}
+            >
+              Under ₹500
+            </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {filteredMenu.map((item) => (
               <div
                 key={item.id}
-                className={`rounded-xl p-4 flex flex-col justify-between border transition ${
-                  item.isAvailable
+                className={`rounded-xl p-4 flex flex-col justify-between border transition ${item.isAvailable
                     ? "bg-[#14110e] border-[#e4b566]/18 hover:border-[#e4b566]/40"
                     : "bg-[#0e0c0a] border-[#e4b566]/10 opacity-55"
-                }`}
+                  }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5">
                       <span className="text-2xl">{item.imageEmoji}</span>
                       <div>
-                        <h3 className="font-medium text-[#f5efe6] text-sm">{item.name}</h3>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <h3 className="font-medium text-[#f5efe6] text-sm">{item.name}</h3>
+                          {item.orderCount >= 120 && (
+                            <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-[#f3cd82] text-[10px] font-semibold">
+                              Popular
+                            </span>
+                          )}
+                          {item.dietaryTags.includes("chef-special") && (
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold">
+                              Chef&apos;s Pick
+                            </span>
+                          )}
+                        </div>
                         <span className="text-xs text-[#8e8270]">{item.category}</span>
                       </div>
                     </div>
@@ -278,7 +309,30 @@ export default function QrMenuSection({
           {qrDataUrl && (
             <div className="flex flex-col items-center p-4 bg-[#1a1510] rounded-xl border border-[#e4b566]/25">
               <img src={qrDataUrl} alt="Table QR Code" className="w-40 h-40 rounded-lg" />
-              <span className="text-xs text-[#e4b566] mt-2 font-mono">{selectedTable?.qrToken}</span>
+              <span className="text-xs text-[#e4b566] mt-2 font-mono">{activeTable?.qrToken}</span>
+            </div>
+          )}
+          <div className="grid grid-cols-2 gap-2 mt-3">
+            <button
+              onClick={() =>
+                setWaiterAlert(`Waiter notified for ${activeTable?.label ?? "Table"}!`)
+              }
+              className="px-2.5 py-2 rounded-xl bg-[#1a1510] border border-[#e4b566]/25 text-[#f3cd82] text-xs font-medium hover:bg-[#241d15] cursor-pointer"
+            >
+              Call Waiter
+            </button>
+            <button
+              onClick={() =>
+                setWaiterAlert(`Bill requested for ${activeTable?.label ?? "Table"} (UPI ready).`)
+              }
+              className="px-2.5 py-2 rounded-xl bg-[#1a1510] border border-[#e4b566]/25 text-[#f3cd82] text-xs font-medium hover:bg-[#241d15] cursor-pointer"
+            >
+              Request Bill
+            </button>
+          </div>
+          {waiterAlert && (
+            <div className="mt-2.5 p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-300">
+              {waiterAlert}
             </div>
           )}
         </div>
@@ -292,17 +346,15 @@ export default function QrMenuSection({
             <div className="flex rounded-lg bg-[#1a1510] border border-[#e4b566]/20 p-0.5 text-xs">
               <button
                 onClick={() => setOrderType("DINE_IN_QR")}
-                className={`px-2.5 py-1 rounded-md font-medium cursor-pointer ${
-                  orderType === "DINE_IN_QR" ? "gold-btn" : "text-[#a89b88]"
-                }`}
+                className={`px-2.5 py-1 rounded-md font-medium cursor-pointer ${orderType === "DINE_IN_QR" ? "gold-btn" : "text-[#a89b88]"
+                  }`}
               >
                 Dine-In QR
               </button>
               <button
                 onClick={() => setOrderType("TAKEAWAY")}
-                className={`px-2.5 py-1 rounded-md font-medium cursor-pointer ${
-                  orderType === "TAKEAWAY" ? "gold-btn" : "text-[#a89b88]"
-                }`}
+                className={`px-2.5 py-1 rounded-md font-medium cursor-pointer ${orderType === "TAKEAWAY" ? "gold-btn" : "text-[#a89b88]"
+                  }`}
               >
                 Takeaway
               </button>
@@ -334,7 +386,30 @@ export default function QrMenuSection({
               />
               <div className="pt-3 border-t border-[#e4b566]/15 flex items-center justify-between font-semibold text-[#f5efe6]">
                 <span>Total</span>
-                <span className="text-[#f3cd82]">₹{(totalCents / 100).toFixed(0)}</span>
+                <span className="text-[#f3cd82]">
+                  ₹{(totalCents / 100).toFixed(0)}
+                  {splitWays > 1 && (
+                    <span className="text-xs text-[#a89b88] ml-1.5">
+                      (₹{(totalCents / 100 / splitWays).toFixed(0)} × {splitWays})
+                    </span>
+                  )}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-xs text-[#a89b88]">
+                <span>Split Bill:</span>
+                <div className="flex gap-1">
+                  {[1, 2, 3, 4].map((w) => (
+                    <button
+                      key={w}
+                      onClick={() => setSplitWays(w)}
+                      className={`px-2 py-0.5 rounded-md cursor-pointer ${
+                        splitWays === w ? "gold-btn" : "bg-[#1a1510] text-[#bfb3a2]"
+                      }`}
+                    >
+                      {w === 1 ? "Full" : `÷${w}`}
+                    </button>
+                  ))}
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <button
@@ -342,7 +417,7 @@ export default function QrMenuSection({
                   onClick={() => placeOrder(true)}
                   className="px-3 py-2.5 rounded-xl gold-btn text-xs cursor-pointer"
                 >
-                  Pay Now & Place
+                  Pay via UPI
                 </button>
                 <button
                   disabled={submitting}
