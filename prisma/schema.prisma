@@ -1,0 +1,238 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Restaurant {
+  id               String   @id @default(cuid())
+  name             String
+  slug             String   @unique
+  tagline          String
+  address          String
+  phone            String
+  hoursJson        String
+  whatsappPhoneId  String
+  whatsappVerified Boolean  @default(true)
+  aiSystemPrompt   String
+  createdAt        DateTime @default(now())
+
+  tables        Table[]
+  menuItems     MenuItem[]
+  guests        Guest[]
+  bookings      Booking[]
+  orders        Order[]
+  waitlist      WaitlistEntry[]
+  conversations Conversation[]
+  faqs          FaqEntry[]
+  feedbacks     Feedback[]
+  campaigns     Campaign[]
+  eventBookings EventBooking[]
+  integrations  IntegrationConfig[]
+  webhooks      WebhookEndpoint[]
+}
+
+model Table {
+  id           String   @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  number       Int
+  label        String
+  capacity     Int
+  qrToken      String   @unique
+  status       String   @default("AVAILABLE") // AVAILABLE, OCCUPIED, RESERVED
+  scansCount   Int      @default(0)
+
+  bookings Booking[]
+  orders   Order[]
+}
+
+model MenuItem {
+  id           String   @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  name         String
+  description  String
+  category     String
+  priceCents   Int
+  dietaryTags  String   // comma-separated: vegan,vegetarian,gluten-free,spicy,chef-special
+  isAvailable  Boolean  @default(true)
+  imageEmoji   String   @default("🍽️")
+  viewCount    Int      @default(0)
+  orderCount   Int      @default(0)
+  createdAt    DateTime @default(now())
+}
+
+model Guest {
+  id             String   @id @default(cuid())
+  restaurantId   String
+  restaurant     Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  name           String
+  phone          String   @unique
+  email          String?
+  preferences    String   @default("")
+  allergies      String   @default("")
+  usualPartySize Int      @default(2)
+  loyaltyPoints  Int      @default(0)
+  stampsCount    Int      @default(0)
+  referralCode   String   @unique
+  optInMarketing Boolean  @default(true)
+  lastVisitAt    DateTime @default(now())
+  visitCount     Int      @default(1)
+  birthday       String?
+  anniversary    String?
+  createdAt      DateTime @default(now())
+
+  bookings      Booking[]
+  orders        Order[]
+  conversations Conversation[]
+  feedbacks     Feedback[]
+}
+
+model Booking {
+  id           String   @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  guestId      String?
+  guest        Guest?   @relation(fields: [guestId], references: [id])
+  tableId      String?
+  table        Table?   @relation(fields: [tableId], references: [id])
+  guestName    String
+  guestPhone   String
+  partySize    Int
+  slotTime     DateTime
+  status       String   @default("CONFIRMED") // CONFIRMED, MODIFIED, CANCELLED, COMPLETED, NO_SHOW
+  depositCents Int      @default(0)
+  notes        String   @default("")
+  source       String   @default("WEB") // WEB, WHATSAPP, AI_RECEPTIONIST
+  createdAt    DateTime @default(now())
+}
+
+model Order {
+  id            String   @id @default(cuid())
+  restaurantId  String
+  restaurant    Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  tableId       String?
+  table         Table?   @relation(fields: [tableId], references: [id])
+  guestId       String?
+  guest         Guest?   @relation(fields: [guestId], references: [id])
+  type          String   @default("DINE_IN_QR") // DINE_IN_QR, TAKEAWAY, WHATSAPP
+  status        String   @default("PENDING") // PENDING, PREPARING, READY, SERVED, PAID, CANCELLED
+  paymentStatus String   @default("UNPAID") // UNPAID, PAID, FAILED
+  paymentLink   String?
+  totalCents    Int
+  itemsJson     String
+  notes         String   @default("")
+  createdAt     DateTime @default(now())
+}
+
+model WaitlistEntry {
+  id               String   @id @default(cuid())
+  restaurantId     String
+  restaurant       Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  guestName        String
+  guestPhone       String
+  partySize        Int
+  position         Int
+  estimatedWaitMin Int
+  status           String   @default("WAITING") // WAITING, NOTIFIED, SEATED, LEFT
+  createdAt        DateTime @default(now())
+}
+
+model Conversation {
+  id              String   @id @default(cuid())
+  restaurantId    String
+  restaurant      Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  guestId         String?
+  guest           Guest?   @relation(fields: [guestId], references: [id])
+  channel         String   @default("WEB_WIDGET") // WHATSAPP, WEB_WIDGET
+  guestName       String
+  guestPhone      String
+  status          String   @default("BOT_ACTIVE") // BOT_ACTIVE, ESCALATED_HUMAN, RESOLVED
+  resolvedByBot   Boolean  @default(true)
+  medianLatencyMs Int      @default(420)
+  messagesJson    String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model FaqEntry {
+  id           String   @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  question     String
+  answer       String
+  category     String   @default("General")
+  updatedAt    DateTime @updatedAt
+}
+
+model Feedback {
+  id           String   @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  guestId      String?
+  guest        Guest?   @relation(fields: [guestId], references: [id])
+  guestName    String
+  rating       Int
+  sentiment    String   // POSITIVE, NEUTRAL, NEGATIVE
+  comment      String
+  routedTo     String   // GOOGLE_REVIEW, PRIVATE_FEEDBACK
+  tags         String   @default("")
+  createdAt    DateTime @default(now())
+}
+
+model Campaign {
+  id            String   @id @default(cuid())
+  restaurantId  String
+  restaurant    Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  title         String
+  type          String   // WIN_BACK, FESTIVAL, BIRTHDAY, OFFER
+  status        String   @default("DRAFT") // DRAFT, SCHEDULED, SENT
+  copyText      String
+  socialPost    String   @default("")
+  audienceCount Int      @default(0)
+  optInOnly     Boolean  @default(true)
+  createdAt     DateTime @default(now())
+}
+
+model EventBooking {
+  id           String   @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  hostName     String
+  hostPhone    String
+  eventType    String
+  packageName  String
+  guestCount   Int
+  eventDate    DateTime
+  depositCents Int
+  totalCents   Int
+  status       String   @default("CONFIRMED")
+  notes        String   @default("")
+  createdAt    DateTime @default(now())
+}
+
+model IntegrationConfig {
+  id           String   @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  provider     String   // POS_PETPOOJA, POS_URBANPIPER, GOOGLE_BUSINESS, INSTAGRAM, ZOMATO, SWIGGY, WHATSAPP_CLOUD
+  enabled      Boolean  @default(false)
+  configJson   String   @default("{}")
+  lastSyncAt   DateTime?
+}
+
+model WebhookEndpoint {
+  id           String   @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  url          String
+  events       String
+  secret       String
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+}
+
