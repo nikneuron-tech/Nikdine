@@ -1,26 +1,60 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #090807;
+  --foreground: #f5efe6;
+  --card: #14110e;
+  --gold: #e4b566;
+  --gold-dim: #b7853b;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
+  --font-script: var(--font-dancing), cursive;
 }
 
 body {
-  background: var(--background);
+  background: radial-gradient(circle at 50% 0%, #1c150c 0%, #090807 55%, #060504 100%);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+}
+
+/* Custom subtle gold scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0d0b09;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(228, 181, 102, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(228, 181, 102, 0.45);
+}
+
+.gold-card {
+  background: linear-gradient(145deg, rgba(24, 20, 16, 0.92), rgba(14, 12, 10, 0.96));
+  border: 1px solid rgba(228, 181, 102, 0.18);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(245, 214, 152, 0.06);
+}
+
+.gold-card:hover {
+  border-color: rgba(228, 181, 102, 0.38);
+}
+
+.gold-btn {
+  background: linear-gradient(135deg, #f3cd82 0%, #d49b42 100%);
+  color: #16110a;
+  font-weight: 600;
+  box-shadow: 0 6px 20px -4px rgba(212, 155, 66, 0.45);
+}
+
+.gold-btn:hover {
+  background: linear-gradient(135deg, #f8d896 0%, #e0a74d 100%);
 }

@@ -18,8 +18,8 @@ export default function QrMenuSection({
   onOrderCreated,
   onMenuUpdated,
 }: Props) {
-  const [selectedTableId, setSelectedTableId] = useState<string>(tables[0]?.id ?? "");
-  const selectedTable = tables.find((t) => t.id === selectedTableId) ?? tables[0] ?? null;
+  const [selectedTable, setSelectedTable] = useState<TableItem | null>(tables[0] ?? null);
+  const activeTable = selectedTable ?? tables[0] ?? null;
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [dietFilter, setDietFilter] = useState<string>("ALL");
@@ -30,10 +30,16 @@ export default function QrMenuSection({
   const [scanResult, setScanResult] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!selectedTable) return;
-    const url = `${typeof window !== "undefined" ? window.location.origin : "https://nikdine.app"}/?table=${selectedTable.qrToken}`;
-    QRCode.toDataURL(url, { width: 180, margin: 1 }).then(setQrDataUrl).catch(() => {});
-  }, [selectedTable]);
+    if (!activeTable) return;
+    const url = `${typeof window !== "undefined" ? window.location.origin : "https://nikdine.app"}/?table=${activeTable.qrToken}`;
+    QRCode.toDataURL(url, {
+      width: 180,
+      margin: 1,
+      color: { dark: "#16110a", light: "#fff8eb" },
+    })
+      .then(setQrDataUrl)
+      .catch(() => {});
+  }, [activeTable]);
 
   const filteredMenu = menuItems.filter((item) => {
     if (dietFilter === "ALL") return true;
@@ -111,25 +117,29 @@ export default function QrMenuSection({
       }),
     });
     const data = await res.json();
-    setScanResult(`Menu Scan OCR complete: ${data.accuracyPercent}% accuracy — imported "${data.created?.[0]?.name}"`);
+    setScanResult(
+      `Menu Scan OCR complete: ${data.accuracyPercent}% accuracy — imported "${data.created?.[0]?.name}"`
+    );
     onMenuUpdated();
   }
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      {/* Left 2 cols: Digital Menu & QR Table Selector */}
+      {/* Left 2 cols: Digital Menu */}
       <div className="lg:col-span-2 space-y-5">
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <div className="gold-card rounded-2xl p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <h2 className="text-lg font-semibold text-slate-900">QR Menu & Dine-In Ordering</h2>
-              <p className="text-sm text-slate-500">
-                Select a table QR code or test menu scan OCR import (Phase 2)
+              <h2 className="text-xl font-serif font-semibold text-[#f5efe6]">
+                QR Menu & Dine-In Ordering
+              </h2>
+              <p className="text-sm text-[#a89b88]">
+                Select a table QR code or test menu scan OCR import
               </p>
             </div>
             <button
               onClick={simulateMenuScan}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-sm font-medium hover:bg-amber-100 transition cursor-pointer"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#e4b566]/15 text-[#f3cd82] border border-[#e4b566]/30 text-xs font-medium hover:bg-[#e4b566]/25 transition cursor-pointer"
             >
               <Sparkles className="w-4 h-4" />
               Simulate Menu Scan Import
@@ -137,27 +147,26 @@ export default function QrMenuSection({
           </div>
 
           {scanResult && (
-            <div className="mb-4 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center justify-between">
+            <div className="mb-4 px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-between">
               <span className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4" />
                 {scanResult}
               </span>
-              <button onClick={() => setScanResult(null)} className="text-emerald-600 hover:text-emerald-900">
+              <button onClick={() => setScanResult(null)} className="text-emerald-300 hover:text-white">
                 <X className="w-4 h-4" />
               </button>
             </div>
           )}
 
-          {/* Dietary Filter Pills */}
-          <div className="flex flex-wrap gap-2 mb-4">
+          <div className="flex flex-wrap gap-2 mb-5">
             {["ALL", "vegan", "vegetarian", "gluten-free", "spicy", "chef-special"].map((tag) => (
               <button
                 key={tag}
                 onClick={() => setDietFilter(tag)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium capitalize transition cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium capitalize transition cursor-pointer ${
                   dietFilter === tag
-                    ? "bg-slate-900 text-white"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    ? "gold-btn"
+                    : "bg-[#1d1813] text-[#bfb3a2] border border-[#e4b566]/15 hover:border-[#e4b566]/40"
                 }`}
               >
                 {tag === "ALL" ? "All Dishes" : tag}
@@ -165,13 +174,14 @@ export default function QrMenuSection({
             ))}
           </div>
 
-          {/* Menu Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {filteredMenu.map((item) => (
               <div
                 key={item.id}
-                className={`border rounded-xl p-4 flex flex-col justify-between transition ${
-                  item.isAvailable ? "border-slate-200 bg-white" : "border-slate-200 bg-slate-50 opacity-65"
+                className={`rounded-xl p-4 flex flex-col justify-between border transition ${
+                  item.isAvailable
+                    ? "bg-[#14110e] border-[#e4b566]/18 hover:border-[#e4b566]/40"
+                    : "bg-[#0e0c0a] border-[#e4b566]/10 opacity-55"
                 }`}
               >
                 <div>
@@ -179,21 +189,21 @@ export default function QrMenuSection({
                     <div className="flex items-center gap-2.5">
                       <span className="text-2xl">{item.imageEmoji}</span>
                       <div>
-                        <h3 className="font-medium text-slate-900 text-sm">{item.name}</h3>
-                        <span className="text-xs text-slate-400">{item.category}</span>
+                        <h3 className="font-medium text-[#f5efe6] text-sm">{item.name}</h3>
+                        <span className="text-xs text-[#8e8270]">{item.category}</span>
                       </div>
                     </div>
-                    <span className="font-semibold text-slate-900 text-sm">
+                    <span className="font-semibold text-[#f3cd82] text-sm">
                       ₹{(item.priceCents / 100).toFixed(0)}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-2">{item.description}</p>
+                  <p className="text-xs text-[#a89b88] mt-2">{item.description}</p>
                   {item.dietaryTags && (
-                    <div className="flex flex-wrap gap-1 mt-2">
+                    <div className="flex flex-wrap gap-1 mt-2.5">
                       {item.dietaryTags.split(",").map((t) => (
                         <span
                           key={t}
-                          className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-medium"
+                          className="px-2 py-0.5 rounded-md bg-[#e4b566]/10 border border-[#e4b566]/20 text-[#e4b566] text-[10px] font-medium"
                         >
                           {t.trim()}
                         </span>
@@ -202,28 +212,30 @@ export default function QrMenuSection({
                   )}
                 </div>
 
-                <div className="flex items-center justify-between mt-4 pt-3 border-t border-slate-100">
+                <div className="flex items-center justify-between mt-4 pt-3 border-t border-[#e4b566]/10">
                   <button
                     onClick={() => toggleAvailability(item)}
-                    className="text-xs text-slate-500 hover:text-slate-800 underline cursor-pointer"
+                    className="text-xs text-[#8e8270] hover:text-[#e4b566] underline cursor-pointer"
                   >
                     {item.isAvailable ? "Mark Sold Out" : "Mark Available"}
                   </button>
                   <div className="flex items-center gap-2">
                     {cart[item.id] ? (
-                      <div className="flex items-center gap-1.5 bg-slate-100 rounded-lg px-2 py-1">
+                      <div className="flex items-center gap-1.5 bg-[#1e1913] border border-[#e4b566]/30 rounded-lg px-2 py-1">
                         <button
                           onClick={() =>
                             setCart((c) => ({ ...c, [item.id]: Math.max(0, (c[item.id] || 0) - 1) }))
                           }
-                          className="p-0.5 hover:text-slate-900 cursor-pointer"
+                          className="p-0.5 text-[#f3cd82] cursor-pointer"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="text-xs font-semibold w-4 text-center">{cart[item.id]}</span>
+                        <span className="text-xs font-semibold w-4 text-center text-[#f5efe6]">
+                          {cart[item.id]}
+                        </span>
                         <button
                           onClick={() => setCart((c) => ({ ...c, [item.id]: (c[item.id] || 0) + 1 }))}
-                          className="p-0.5 hover:text-slate-900 cursor-pointer"
+                          className="p-0.5 text-[#f3cd82] cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
@@ -232,7 +244,7 @@ export default function QrMenuSection({
                       <button
                         disabled={!item.isAvailable}
                         onClick={() => setCart((c) => ({ ...c, [item.id]: 1 }))}
-                        className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg gold-btn text-xs disabled:opacity-40 cursor-pointer"
                       >
                         Add
                       </button>
@@ -245,17 +257,17 @@ export default function QrMenuSection({
         </div>
       </div>
 
-      {/* Right Col: Table QR Code + Cart Checkout */}
+      {/* Right Col: QR Code + Cart */}
       <div className="space-y-5">
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <div className="gold-card rounded-2xl p-5">
           <div className="flex items-center gap-2 mb-3">
-            <QrCode className="w-5 h-5 text-amber-600" />
-            <h3 className="font-semibold text-slate-900">Table QR Generator</h3>
+            <QrCode className="w-5 h-5 text-[#e4b566]" />
+            <h3 className="font-semibold text-[#f5efe6]">Table QR Generator</h3>
           </div>
           <select
             value={selectedTable?.id ?? ""}
-            onChange={(e) => setSelectedTableId(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm mb-4 bg-white"
+            onChange={(e) => setSelectedTable(tables.find((t) => t.id === e.target.value) ?? null)}
+            className="w-full rounded-xl border border-[#e4b566]/25 bg-[#120f0c] text-[#f5efe6] px-3 py-2 text-sm mb-4"
           >
             {tables.map((t) => (
               <option key={t.id} value={t.id}>
@@ -264,24 +276,24 @@ export default function QrMenuSection({
             ))}
           </select>
           {qrDataUrl && (
-            <div className="flex flex-col items-center p-4 bg-slate-50 rounded-xl border border-slate-100">
+            <div className="flex flex-col items-center p-4 bg-[#1a1510] rounded-xl border border-[#e4b566]/25">
               <img src={qrDataUrl} alt="Table QR Code" className="w-40 h-40 rounded-lg" />
-              <span className="text-xs text-slate-500 mt-2 font-mono">{selectedTable?.qrToken}</span>
+              <span className="text-xs text-[#e4b566] mt-2 font-mono">{selectedTable?.qrToken}</span>
             </div>
           )}
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <div className="gold-card rounded-2xl p-5">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <ShoppingBag className="w-5 h-5 text-emerald-600" />
-              <h3 className="font-semibold text-slate-900">Guest Order Cart</h3>
+              <ShoppingBag className="w-5 h-5 text-[#e4b566]" />
+              <h3 className="font-semibold text-[#f5efe6]">Guest Order Cart</h3>
             </div>
-            <div className="flex rounded-lg bg-slate-100 p-0.5 text-xs">
+            <div className="flex rounded-lg bg-[#1a1510] border border-[#e4b566]/20 p-0.5 text-xs">
               <button
                 onClick={() => setOrderType("DINE_IN_QR")}
                 className={`px-2.5 py-1 rounded-md font-medium cursor-pointer ${
-                  orderType === "DINE_IN_QR" ? "bg-white shadow-sm text-slate-900" : "text-slate-500"
+                  orderType === "DINE_IN_QR" ? "gold-btn" : "text-[#a89b88]"
                 }`}
               >
                 Dine-In QR
@@ -289,7 +301,7 @@ export default function QrMenuSection({
               <button
                 onClick={() => setOrderType("TAKEAWAY")}
                 className={`px-2.5 py-1 rounded-md font-medium cursor-pointer ${
-                  orderType === "TAKEAWAY" ? "bg-white shadow-sm text-slate-900" : "text-slate-500"
+                  orderType === "TAKEAWAY" ? "gold-btn" : "text-[#a89b88]"
                 }`}
               >
                 Takeaway
@@ -298,17 +310,17 @@ export default function QrMenuSection({
           </div>
 
           {cartItems.length === 0 ? (
-            <p className="text-sm text-slate-400 py-6 text-center">
+            <p className="text-sm text-[#8e8270] py-6 text-center">
               Add dishes from the menu to simulate a QR or takeaway order.
             </p>
           ) : (
             <div className="space-y-3">
               {cartItems.map((i) => (
                 <div key={i.id} className="flex items-center justify-between text-sm">
-                  <span className="text-slate-700">
+                  <span className="text-[#dcd2c3]">
                     {i.qty}× {i.name}
                   </span>
-                  <span className="font-medium text-slate-900">
+                  <span className="font-medium text-[#f3cd82]">
                     ₹{((i.priceCents * i.qty) / 100).toFixed(0)}
                   </span>
                 </div>
@@ -318,24 +330,24 @@ export default function QrMenuSection({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Kitchen notes (e.g. no peanuts, extra spicy)"
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[#e4b566]/20 bg-[#120f0c] text-[#f5efe6] placeholder:text-[#6f6557] px-3 py-2 text-xs"
               />
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between font-semibold text-slate-900">
+              <div className="pt-3 border-t border-[#e4b566]/15 flex items-center justify-between font-semibold text-[#f5efe6]">
                 <span>Total</span>
-                <span>₹{(totalCents / 100).toFixed(0)}</span>
+                <span className="text-[#f3cd82]">₹{(totalCents / 100).toFixed(0)}</span>
               </div>
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <button
                   disabled={submitting}
                   onClick={() => placeOrder(true)}
-                  className="px-3 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition cursor-pointer"
+                  className="px-3 py-2.5 rounded-xl gold-btn text-xs cursor-pointer"
                 >
                   Pay Now & Place
                 </button>
                 <button
                   disabled={submitting}
                   onClick={() => placeOrder(false)}
-                  className="px-3 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition cursor-pointer"
+                  className="px-3 py-2.5 rounded-xl bg-[#1e1913] border border-[#e4b566]/35 text-[#f3cd82] text-xs font-semibold hover:bg-[#2a2219] transition cursor-pointer"
                 >
                   Send Pay Link
                 </button>
@@ -344,7 +356,7 @@ export default function QrMenuSection({
           )}
 
           {lastOrderMsg && (
-            <div className="mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+            <div className="mt-3 p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-300">
               {lastOrderMsg}
             </div>
           )}

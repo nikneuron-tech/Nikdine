@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Nikdine — AI Restaurant OS, QR Ordering, WhatsApp Receptionist & Growth",
+  title: "Nikdine Bistro & Kitchen — AI Restaurant OS",
   description:
-    "Full-stack restaurant platform covering QR ordering, table bookings, AI receptionist, WhatsApp Cloud chatbot, loyalty, and analytics.",
+    "A perfect blend of taste, ambiance, and technology. QR ordering, AI receptionist, WhatsApp Cloud chatbot, loyalty, and analytics.",
 };
 
 export default function RootLayout({
@@ -13,8 +13,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <body className="min-h-full bg-slate-50 text-slate-900 font-sans">{children}</body>
+    <html lang="en" className="h-full antialiased dark">
+      <body className="min-h-full bg-[#090807] text-[#f5efe6] font-sans selection:bg-[#e4b566]/30 selection:text-[#f8dfb0]">
+        {children}
+      </body>
     </html>
   );
 }
